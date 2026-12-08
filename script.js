@@ -401,8 +401,15 @@ carousel.addEventListener('keydown', (e) => {
 // its PDF in a new tab
 function openCurrentProject() {
   const card = projects[mod(current, N)];
-  if (card.dataset.pdf) window.open(card.dataset.pdf, '_blank', 'noopener');
+  if (card.dataset.pdf) openPdfProject(card);
   else if (card.dataset.project && window.openProject) window.openProject(card.dataset.project);
+}
+
+// Open a PDF project card's report in a new tab, and tell Analytics (project.js)
+function openPdfProject(card) {
+  window.open(card.dataset.pdf, '_blank', 'noopener');
+  const name = card.querySelector('.card-title').textContent.trim();
+  window.trackProject?.(name.toLowerCase().replace(/[^a-z0-9]+/g, '-'), name, card.dataset.pdf);
 }
 
 // "View project" links on PDF cards: a mouse or touch press is already handled by the tap on the
@@ -410,7 +417,7 @@ function openCurrentProject() {
 document.querySelectorAll('.cards > .card[data-pdf] a.card-open').forEach((link) => {
   link.addEventListener('click', (e) => {
     e.preventDefault();
-    if (e.detail === 0) window.open(link.href, '_blank', 'noopener');
+    if (e.detail === 0) openPdfProject(link.closest('.card'));
   });
 });
 

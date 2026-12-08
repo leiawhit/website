@@ -170,9 +170,30 @@ function setPanelOpen(isOpen) {
   document.dispatchEvent(new CustomEvent('panelchange', { detail: { open: isOpen } }));
 }
 
+// --- Analytics: tell Google Analytics which project someone opened. The panels don't load a new
+// page, so without this it only sees visits to the homepage. Sends a view_project event (project
+// id and name; format "panel" or "pdf"), plus a standard file_download event for PDFs so they
+// count alongside the CV downloads that Enhanced measurement records. Does nothing if the
+// Google tag is blocked or missing.
+function trackProject(id, name, pdfUrl) {
+  if (typeof window.gtag !== 'function') return;
+  window.gtag('event', 'view_project', { project_id: id, project_name: name, project_format: pdfUrl ? 'pdf' : 'panel' });
+  if (pdfUrl) {
+    const url = new URL(pdfUrl, location.href);
+    window.gtag('event', 'file_download', {
+      file_name: url.pathname.split('/').pop(),
+      file_extension: 'pdf',
+      link_url: url.href,
+      link_text: name,
+    });
+  }
+}
+window.trackProject = trackProject; // script.js uses it for the PDF project card
+
 function openProject(id) {
   const panel = document.getElementById(`panel-${id}`);
   if (!panel || panel.open) return;
+  trackProject(id, panel.querySelector('.panel-title')?.textContent.trim() || id);
   panel.classList.remove('is-closing'); // never reopen in a half-closed state
   panel.querySelector('.panel-scroll').scrollTop = 0;
   // Embedded games only load once their panel is opened

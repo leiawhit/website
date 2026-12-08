@@ -20,7 +20,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght,SOFT,WONK@9..144,400,0,1;9..144,600,0,1;9..144,700,0,1&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://unpkg.com/lenis@1.3.26/dist/lenis.css">
-  <link rel="stylesheet" href="styles.css?v=20261019143847">
+  <link rel="stylesheet" href="styles.css?v=20261027235805">
 </head>
 <body>
   <!-- Inline so the photo clip and "!" colour work even when opened straight from disk -->
@@ -95,14 +95,8 @@
           <img src="assets/shape-pink-frame-top.svg" alt="" style="--iw:127;--ih:155;--r:89.66deg;--sy:-1">
         </div>
         <div class="photo">
-          <!-- Flips over on hover (or tap) to show where the photo was taken -->
-          <div class="photo-card">
-            <div class="photo-face photo-front">
-              <img class="photo-portrait" src="assets/profile-photo.webp" alt="Leia presenting at the 2025 CGCU Engineering Hardware Makeathon" width="760" height="691" decoding="async">
-            </div>
-            <div class="photo-face photo-back" aria-hidden="true">
-              <p>Presenting at the 2025 CGCU Engineering Hardware Makeathon</p>
-            </div>
+          <div class="photo-face">
+            <img class="photo-portrait" src="assets/profile-photo.webp" alt="Leia presenting at the 2025 CGCU Engineering Hardware Makeathon" width="760" height="691" decoding="async">
           </div>
         </div>
         <div class="piece" style="--l:303;--t:12;--w:56;--h:110;--tilt:7deg">
@@ -278,6 +272,18 @@
               <h3 class="card-title">Behind the Collection</h3>
               <p class="card-text">Explored the needs, workflows and challenges of GLAM organisations. Through stakeholder interviews, observation, market research and user journey mapping, I identified patterns and opportunities for improvement, translating these insights into a physical tool for creating bespoke protective foam inserts for irregular objects.</p>
               <button class="card-open" type="button" data-open="behind-the-collection">View project <span aria-hidden="true">→</span></button>
+            </article>
+            <article class="card" data-project="ayutthaya">
+              <img class="card-img" src="assets/projects/ayutthaya/cover.png" alt="Floating Wolffia farming trays tethered to the stilts of a Thai house, with a water filter on the wall" width="1000" height="636" decoding="async">
+              <ul class="tags" aria-label="Skills">
+                <li class="tag tag--yellow">Human Centred Design</li>
+                <li class="tag tag--green">Sustainability</li>
+                <li class="tag tag--green">CAD</li>
+                <li class="tag tag--orange">Futures &amp; Transition Design</li>
+              </ul>
+              <h3 class="card-title">Ayutthaya: Living with Floods</h3>
+              <p class="card-text">A Design Engineering Futures project exploring how tenant rice farmers in Bang Ban, Thailand, can generate income during seasonal floods through a floating Wolffia farming system.</p>
+              <button class="card-open" type="button" data-open="ayutthaya">View project <span aria-hidden="true">→</span></button>
             </article>
             <article class="card" data-project="labyrinth">
               <img class="card-img" src="assets/Labirynth.png" alt="Labyrinth, a hand-drawn maze strategy game" width="2560" height="1664" decoding="async">
@@ -462,6 +468,28 @@
           <a class="preview-link" href="behind-the-collection.html">
             <span class="preview-img"><img src="assets/projects/behind-the-collection/preview-process.webp" width="640" height="905" alt="" loading="lazy"></span>
             <span class="preview-label">Read the full process <span class="preview-meta">18 slides</span></span>
+          </a>
+        </div>
+      </div>
+    </div>
+  </dialog>
+
+  <dialog class="project-panel" id="panel-ayutthaya" aria-labelledby="panel-ayutthaya-title">
+    <div class="panel-scroll" data-lenis-prevent>
+      <div class="panel-bar">
+        <h2 id="panel-ayutthaya-title" class="panel-title">Ayutthaya: Living with Floods</h2>
+        <button class="panel-close" type="button" aria-label="Close project"><span aria-hidden="true">×</span></button>
+      </div>
+
+      <div class="panel-inner">
+        <div class="board">
+          <img src="assets/projects/ayutthaya/board.webp" width="1684" height="5241" alt="Ayutthaya: Flooded on Purpose. The problem: Bang Ban is used as a flood storage area, a 'monkey cheek', to protect Bangkok, and floods are arriving faster, deeper and more polluted. Our approach: transition design, a persona called Somsri, a 46-year-old tenant rice farmer, and a 2046 vision in which the flood season is no longer a lost season. The brief: help tenant rice farmers earn an income while their fields are flooded, with NGOs piloting it in 2036. The design: 30 income activities assessed, with Wolffia, a fast-growing duckweed, chosen, supported by gravity-driven membrane filtration and microwave vacuum drying; three concepts: low tech minimal, house ring and floating tunnel. Final concept: six floating trays tethered to each home's stilts, with a cooperative boat taking the daily harvest to a community hub to be steam-blanched, microwave-vacuum dried, crumbled into powder and stored. Impact and roadmap: groundwork in 2030, pilots in three villages in 2036, and every village inside the dyke earning income from stored floodwater by 2046. My reflection: looking beyond the technical problem to its humanitarian and geographical context." loading="lazy" decoding="async">
+        </div>
+
+        <div class="panel-links panel-links--single">
+          <a class="preview-link" href="ayutthaya.html">
+            <span class="preview-img"><img src="assets/projects/ayutthaya/preview-slides.webp" width="640" height="720" alt="" loading="lazy"></span>
+            <span class="preview-label">View the presentation slides</span>
           </a>
         </div>
       </div>
@@ -655,7 +683,7 @@
   </dialog>
 
   <script src="https://unpkg.com/lenis@1.3.26/dist/lenis.min.js"></script>
-  <script src="script.js?v=20261019143847"></script>
-  <script src="project.js?v=20261019143847"></script>
+  <script src="script.js?v=20261027235805"></script>
+  <script src="project.js?v=20261027235805"></script>
 </body>
 </html>

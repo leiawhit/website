@@ -1,6 +1,5 @@
-// Smooth scrolling (Lenis), the bubble-blowing About sun, and the looping, auto-playing projects carousel.
+// Smooth scrolling (Lenis), the bubble-blowing About sun, and the projects grid.
 const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
-const mod = (a, n) => ((a % n) + n) % n;
 
 // --- Smooth scroll. Lenis also handles the nav's #about / #projects / #contact links.
 // Slightly heavier than the default so a big flick doesn't fly through whole sections.
@@ -131,299 +130,36 @@ addEventListener('scroll', updateAbout, { passive: true });
 addEventListener('resize', updateAbout);
 updateAbout();
 
-// --- Projects carousel -------------------------------------------------------------
-// The current project is a full card; the rest are small thumbnails either side.
-// It loops forever: `current` just keeps counting, and positions wrap round.
-const CARD_W = 405;        // card width (px, before --cs scaling)
-const CARD_H = 574;        // card height plus room for tilt and shadow
-const IMG_W = 357;         // image width inside the card
-const THUMB = 0.68;        // size of the thumbnails next to the current card…
-const SHRINK = 0.85;      // …each one further out is this much smaller again
-const GAP = 26;            // space between the big card and thumbnails, and between thumbnails
-const MAX_SCALE = 1.6;     // how much bigger than the Figma card it can grow
-const TALL_SCREEN = 960;   // window height (px) where the whole heading still fits above the cards
-const AUTOPLAY_MS = 2000;  // move on every 2 seconds…
-const FAV_MS = 3500;       // …but linger on the favourite projects
+// --- Project grid -------------------------------------------------------------------
+// The arrow button opens the project (project.js handles [data-open]; PDF cards are links).
+// With a mouse, a click anywhere on the card does the same. On touch screens there's no hover,
+// so the first tap darkens the card and shows the description, and a second tap opens it.
+const canHover = matchMedia('(hover: hover)');
+const cards = [...document.querySelectorAll('.cards > .card')];
 
-const carousel = document.querySelector('.carousel');
-const viewport = carousel.querySelector('.carousel-viewport');
-const track = carousel.querySelector('.cards');
-const dotsBox = carousel.querySelector('.carousel-dots');
-const statusEl = carousel.querySelector('.carousel-status');
-const headingBox = document.querySelector('.projects-inner');
-const projects = [...track.children];
-const N = projects.length;
-
-// Copy the set twice so a card wrapping from one end to the other always jumps off-screen.
-for (let copy = 1; copy < 3; copy++) {
-  projects.forEach((card) => {
-    const clone = card.cloneNode(true);
-    // Hidden from screen readers and the Tab key, but still clickable with a mouse or finger
-    clone.setAttribute('aria-hidden', 'true');
-    clone.querySelectorAll('a, button').forEach((el) => { el.tabIndex = -1; });
-    track.append(clone);
-  });
-}
-const items = [...track.children];
-const M = items.length;
-const lastOffset = new Array(M).fill(null);
-let current = 0;
-
-// Dots, one per project, plus a pause / play button
-const dots = projects.map((card, i) => {
-  const dot = document.createElement('button');
-  dot.type = 'button';
-  dot.className = 'carousel-dot';
-  dot.style.setProperty('--c', ['var(--green)', 'var(--pink)', 'var(--blue)', 'var(--yellow)', 'var(--orange)'][i % 5]);
-  dot.style.setProperty('--tilt', `${[12, -9, 20, -15, 6][i % 5]}deg`);
-  dot.setAttribute('aria-label', `Project ${i + 1} of ${N}`);
-  dot.addEventListener('click', () => goToProject(i));
-  dotsBox.append(dot);
-  return dot;
-});
-const toggle = document.createElement('button');
-toggle.type = 'button';
-toggle.className = 'carousel-toggle';
-dotsBox.append(toggle);
-
-// Playful, fixed tilt and bob for each thumbnail (stays with the card as it moves)
-const tilt = (j) => ((j * 37) % 9) - 4;          // -4…4 degrees
-const bob = (j) => (((j * 53) % 5) - 2) * 7;     // -14…14 px
-
-function render(dragPx = 0) {
-  // As big as fits, up to 1.6× the Figma card: the Projects heading, the carousel and its
-  // dots on screen together (the skills strip above is its own section). On shorter screens
-  // (most laptops, MacBooks especially) the heading gives way instead of the cards shrinking:
-  // it may sit partly above the top, so the cards stay the size they are on a 1080p screen.
-  const headingRoom = Math.max(0, headingBox.offsetHeight - Math.max(0, TALL_SCREEN - innerHeight));
-  const reserved = headingRoom + dotsBox.offsetHeight + 56;
-  const cs = Math.max(0.5, Math.min(MAX_SCALE, (viewport.clientWidth - 32) / CARD_W, (innerHeight - reserved) / CARD_H));
-  carousel.style.setProperty('--cs', cs.toFixed(4));
-  const centre = viewport.clientWidth / 2 / cs + dragPx / cs;
-
-  items.forEach((item, j) => {
-    let d = mod(j - current, M);   // how many places from the current card
-    if (d >= M / 2) d -= M;
-    const n = Math.abs(d);
-
-    // Thumbnails shrink the further out they are; x is the centre of each one.
-    let x = 0;
-    let scale = 1;
-    if (n > 0) {
-      x = CARD_W / 2 + GAP;
-      for (let k = 1; k <= n; k++) {
-        scale = THUMB * SHRINK ** (k - 1);
-        x += k === n ? (IMG_W * scale) / 2 : IMG_W * scale + GAP;
-      }
-      x *= Math.sign(d);
+cards.forEach((card) => {
+  const open = card.querySelector('.card-open');
+  card.addEventListener('click', (e) => {
+    if (e.target.closest('.card-open')) return;
+    if (!canHover.matches && !card.classList.contains('is-revealed')) {
+      cards.forEach((c) => c.classList.toggle('is-revealed', c === card));
+      return;
     }
-
-    // Cards that wrap round the loop (or follow a drag) move instantly instead of sliding across.
-    const wrapped = lastOffset[j] !== null && Math.abs(d - lastOffset[j]) > 1;
-    item.style.transition = wrapped || dragPx ? 'none' : '';
-    item.style.transform = n === 0
-      ? `translateX(${centre - CARD_W / 2}px)`
-      : `translate(${centre + x - CARD_W / 2}px, ${bob(j)}px) rotate(${tilt(j)}deg) scale(${scale})`;
-    item.classList.toggle('is-active', n === 0);
-    lastOffset[j] = d;
+    open.click();
   });
-
-  const index = mod(current, N);
-  dots.forEach((dot, i) => dot.setAttribute('aria-current', String(i === index)));
-}
-
-function go(step) {
-  if (!step) return;
-  current += step;
-  render();
-  const index = mod(current, N);
-  statusEl.textContent = `Project ${index + 1} of ${N}: ${projects[index].querySelector('.card-title').textContent}`;
-  restartAutoplay();
-}
-
-// Take the shortest way round the loop to project i
-function goToProject(i) {
-  let step = mod(i - current, N);
-  if (step > N / 2) step -= N;
-  go(step);
-}
-
-// --- Autoplay: next project every 2 s whenever the carousel is on screen. It pauses while the
-// mouse is over a card, mid-drag, when the tab is hidden, or with the pause button (and starts
-// paused for reduced-motion users).
-// The current dot (a star) spins to show the time left.
-let userPaused = reduceMotion.matches;
-let dragging = false;
-let onScreen = false;
-let timer = null;
-const slideTime = () => (projects[mod(current, N)].classList.contains('is-fav') ? FAV_MS : AUTOPLAY_MS);
-let remaining = slideTime();
-carousel.style.setProperty('--autoplay', `${remaining}ms`);
-let startedAt = 0;
-
-let panelOpen = false;
-let hovering = false;
-const canPlay = () => !userPaused && !dragging && !hovering && !panelOpen && onScreen && !document.hidden;
-
-function updateAutoplay() {
-  const play = canPlay();
-  carousel.classList.toggle('is-autoplay', !userPaused);
-  carousel.classList.toggle('is-paused', !play);
-  toggle.setAttribute('aria-label', userPaused ? 'Play slideshow' : 'Pause slideshow');
-  toggle.dataset.state = userPaused ? 'paused' : 'playing';
-  if (play && !timer) {
-    startedAt = performance.now();
-    timer = setTimeout(() => { timer = null; go(1); }, remaining);
-  } else if (!play && timer) {
-    clearTimeout(timer);
-    timer = null;
-    remaining = Math.max(0, remaining - (performance.now() - startedAt));
-  }
-}
-
-function restartAutoplay() {
-  clearTimeout(timer);
-  timer = null;
-  remaining = slideTime();
-  carousel.style.setProperty('--autoplay', `${remaining}ms`);
-  // Restart the star's spin
-  carousel.classList.remove('is-autoplay');
-  void carousel.offsetWidth;
-  updateAutoplay();
-}
-
-toggle.addEventListener('click', () => {
-  userPaused = !userPaused;
-  restartAutoplay();
 });
-document.addEventListener('visibilitychange', updateAutoplay);
-document.addEventListener('panelchange', (e) => { panelOpen = e.detail.open; updateAutoplay(); });
-new IntersectionObserver(([entry]) => { onScreen = entry.isIntersecting; updateAutoplay(); }, { threshold: 0.3 }).observe(viewport);
-
-// Hold still while the mouse is over a card, so it can be read or clicked (mouse only: a tap
-// on a touch screen shouldn't leave it paused)
-viewport.addEventListener('pointerover', (e) => {
-  if (e.pointerType !== 'mouse') return;
-  hovering = Boolean(e.target.closest('.cards > .card'));
-  updateAutoplay();
-});
-viewport.addEventListener('pointerleave', () => { hovering = false; updateAutoplay(); });
-
-// --- Swipe (touch) and drag (mouse)
-let dragStartX = null;
-let dragDx = 0;
-let pressedCard = null; // the card under the pointer when it went down
-
-viewport.addEventListener('pointerdown', (e) => {
-  if (e.button !== 0) return;
-  dragStartX = e.clientX;
-  dragDx = 0;
-  // Remember the card now, so autoplay sliding mid-click can't swap it for another
-  pressedCard = e.target.closest('.cards > .card');
-  dragging = true; // hold autoplay still while pressed
-  updateAutoplay();
-  viewport.setPointerCapture(e.pointerId);
-});
-viewport.addEventListener('pointermove', (e) => {
-  if (dragStartX === null) return;
-  dragDx = e.clientX - dragStartX;
-  if (Math.abs(dragDx) > 8) {
-    if (!dragging) { dragging = true; updateAutoplay(); }
-    viewport.classList.add('is-dragging');
-    render(dragDx * 0.6);
-  }
-});
-function endDrag(e) {
-  if (dragStartX === null) return;
-  viewport.classList.remove('is-dragging');
-  const dx = dragDx;
-  dragStartX = null;
-  dragging = false;
-  if (Math.abs(dx) > 40) {
-    go(dx < 0 ? 1 : -1);
-  } else if (Math.abs(dx) <= 8 && e.type === 'pointerup') {
-    // A tap on a thumbnail jumps to it; a tap on the current card opens its project
-    const card = pressedCard;
-    if (card && !card.classList.contains('is-active')) go(lastOffset[items.indexOf(card)]);
-    else {
-      render();
-      updateAutoplay();
-      if (card) openCurrentProject();
-    }
-  } else {
-    render();
-    updateAutoplay();
-  }
-}
-viewport.addEventListener('pointerup', endDrag);
-viewport.addEventListener('pointercancel', endDrag);
-// If the browser drops the pointer (e.g. the page lost focus mid-press), never stay stuck mid-drag
-viewport.addEventListener('lostpointercapture', () => {
-  if (dragStartX === null) return;
-  dragStartX = null;
-  dragging = false;
-  viewport.classList.remove('is-dragging');
-  render();
-  updateAutoplay();
+// Tapping outside the cards hides the description again
+document.addEventListener('click', (e) => {
+  if (!e.target.closest('.cards > .card')) cards.forEach((c) => c.classList.remove('is-revealed'));
 });
 
-// --- Trackpad / horizontal wheel: one card per swipe gesture
-let wheelSum = 0;
-let wheelLocked = false;
-viewport.addEventListener('wheel', (e) => {
-  if (Math.abs(e.deltaX) <= Math.abs(e.deltaY)) return; // vertical: let the page scroll
-  e.preventDefault();
-  if (wheelLocked) return;
-  wheelSum += e.deltaX;
-  if (Math.abs(wheelSum) > 50) {
-    go(wheelSum > 0 ? 1 : -1);
-    wheelSum = 0;
-    wheelLocked = true;
-    setTimeout(() => { wheelLocked = false; }, 450);
-  }
-}, { passive: false });
-
-// --- Keyboard
-// Left / right arrows move the carousel whenever it's on screen (no need to click it first),
-// unless a project panel is open or someone is typing.
-addEventListener('keydown', (e) => {
-  if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
-  if (!onScreen || panelOpen || e.altKey || e.ctrlKey || e.metaKey) return;
-  if (e.target.closest?.('input, textarea, select, [contenteditable]')) return;
-  e.preventDefault();
-  go(e.key === 'ArrowRight' ? 1 : -1);
-});
-carousel.addEventListener('keydown', (e) => {
-  if (e.key === 'Enter' && e.target === carousel) { e.preventDefault(); openCurrentProject(); }
-});
-
-// Open the project in the middle: its slide-up panel, or for a card with data-pdf (no panel)
-// its PDF in a new tab
-function openCurrentProject() {
-  const card = projects[mod(current, N)];
-  if (card.dataset.pdf) openPdfProject(card);
-  else if (card.dataset.project && window.openProject) window.openProject(card.dataset.project);
-}
-
-// Open a PDF project card's report in a new tab, and tell Analytics (project.js)
-function openPdfProject(card) {
-  window.open(card.dataset.pdf, '_blank', 'noopener');
-  const name = card.querySelector('.card-title').textContent.trim();
-  window.trackProject?.(name.toLowerCase().replace(/[^a-z0-9]+/g, '-'), name, card.dataset.pdf);
-}
-
-// "View project" links on PDF cards: a mouse or touch press is already handled by the tap on the
-// card above (opening it here too would open two tabs); from the keyboard, open it here
+// PDF project cards: tell Analytics (project.js) when the report is opened
 document.querySelectorAll('.cards > .card[data-pdf] a.card-open').forEach((link) => {
-  link.addEventListener('click', (e) => {
-    e.preventDefault();
-    if (e.detail === 0) openPdfProject(link.closest('.card'));
+  link.addEventListener('click', () => {
+    const name = link.closest('.card').querySelector('.card-title').textContent.trim();
+    window.trackProject?.(name.toLowerCase().replace(/[^a-z0-9]+/g, '-'), name, link.href);
   });
 });
-
-addEventListener('resize', () => render());
-render();
-updateAutoplay();
 
 // --- Contact: clicking the email copies it and the label above it says "Copied!". If the
 // browser won't allow copying, the link opens the email app as usual.

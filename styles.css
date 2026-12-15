@@ -349,12 +349,12 @@ body { overflow-x: clip; }
 /* Design canvas: 1280 × 1100 on phones (extra room for the text), 1280 × 895 on desktop.
    --a = one design pixel. */
 .sun-canvas {
-  --a: min(100cqw / 620, 100svh / 1150);
+  --a: min(100cqw / 620, 100svh / 1210);
   position: absolute;
   left: 50%;
   bottom: 0;
   width: calc(1280 * var(--a));
-  height: calc(1100 * var(--a));
+  height: calc(1160 * var(--a));
   translate: -50% 0;
 }
 
@@ -416,15 +416,15 @@ body { overflow-x: clip; }
   filter: url(#tint-white);
 }
 
-/* White on the orange sun only passes contrast as large text, so phones get 19px bold. */
+/* Phones: the sun fills the screen, so the text can use the full width */
 .about-text {
   left: calc(640 * var(--a));
-  top: calc(620 * var(--a));
-  width: min(calc(612 * var(--a)), 100cqw - 40px);
+  top: calc(600 * var(--a));
+  width: calc(100cqw - 32px);
   translate: -50% 0;
-  font-size: 19px;
+  font-size: 16px;
   font-weight: 700;
-  line-height: 1.4;
+  line-height: 1.35;
   color: #fff;
   text-align: center;
   text-wrap: pretty;
@@ -744,11 +744,11 @@ a.card-open { text-decoration: none; }
     height: calc(895 * var(--a));
   }
   .about-text {
-    top: calc(641 * var(--a));
-    width: calc(612 * var(--a));
-    font-size: calc(24 * var(--a));
+    top: calc(636 * var(--a));
+    width: calc(780 * var(--a));
+    font-size: calc(21 * var(--a));
     font-weight: 600;
-    line-height: 1.24;
+    line-height: 1.3;
   }
 
   .skills-list { gap: 22px; height: 80px; padding: 0 11px; font-size: 24px; }
